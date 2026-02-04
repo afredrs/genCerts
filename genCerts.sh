@@ -201,6 +201,16 @@ function backupElse {
 }
 
 function genConfig {
+	# Identify SSL version
+	SSL_VERSION=$(openssl version)
+	if [[ "$SSL_VERSION" == *"LibreSSL"* ]]; then
+	    echo "Detected: LibreSSL ($SSL_VERSION)"
+	    AUTH_KEY_OPT="keyid,issuer"
+	else
+	    echo "Detected: Standard OpenSSL ($SSL_VERSION)"
+	    AUTH_KEY_OPT="keyid:always,issuer:always"
+	fi	
+
 	echo "Generating a new config template ..."
 	cat >> $CONFIG_TEMPLATE_NAME <<EOF
 [ RootCA ]
@@ -267,7 +277,7 @@ extendedKeyUsage	= clientAuth
 
 [ v3_ca ]
 subjectKeyIdentifier	= hash
-authorityKeyIdentifier	= keyid:always,issuer:always
+authorityKeyIdentifier	= $AUTH_KEY_OPT
 basicConstraints	= CA:true
 
 [ v3_req_srv ]
